@@ -137,30 +137,53 @@
                     <a href="{{ route('cliente.zona.preview', ['id' => $zonaModelo->id]) }}" target="_blank" class="mt-3 inline-flex text-sm font-medium text-indigo-600 hover:text-indigo-500">Ver vista previa →</a>
                     <p class="mt-1 text-xs text-zinc-400">Muestra lo guardado; guarda primero para ver los cambios.</p>
                 @endif
+                @include('livewire.admin.zonas.partials.vista-tema')
             </div>
             <div class="space-y-5 lg:col-span-2">
                 <fieldset>
                     <legend class="mb-2 text-sm font-medium text-zinc-700 dark:text-zinc-200">Tema</legend>
                     <div class="grid gap-3 sm:grid-cols-2">
-                        <label class="{{ $tarjetaOpcion }}">
-                            <input type="radio" wire:model.live="zona.portal_tema" value="clasico" class="sr-only">
-                            <span class="flex items-center gap-2 font-medium text-zinc-900 dark:text-white">
-                                <span class="flex h-5 w-8 overflow-hidden rounded" aria-hidden="true"><span class="w-1/2 bg-[#ff5e2c]"></span><span class="w-1/2 bg-[#f9fafb] ring-1 ring-inset ring-zinc-200"></span></span>
-                                Clásico
-                            </span>
-                            <span class="text-zinc-500 dark:text-zinc-400">Naranja sobre fondo claro. Para el día a día de los clientes.</span>
-                        </label>
-                        <label class="{{ $tarjetaOpcion }}">
-                            <input type="radio" wire:model.live="zona.portal_tema" value="evento" class="sr-only">
-                            <span class="flex items-center gap-2 font-medium text-zinc-900 dark:text-white">
-                                <span class="flex h-5 w-8 overflow-hidden rounded" aria-hidden="true"><span class="w-1/2 bg-[#0f2148]"></span><span class="w-1/2 bg-[#f5b82e]"></span></span>
-                                Evento
-                            </span>
-                            <span class="text-zinc-500 dark:text-zinc-400">Azul marino y dorado, con marca del evento opcional.</span>
-                        </label>
+                        @foreach ($temas as $clave => $tema)
+                            <label class="{{ $tarjetaOpcion }}" wire:key="tema-{{ $clave }}">
+                                <input type="radio" wire:model.live="zona.portal_tema" value="{{ $clave }}" class="sr-only">
+                                <span class="flex items-center gap-2 font-medium text-zinc-900 dark:text-white">
+                                    <span class="flex h-5 w-8 overflow-hidden rounded" aria-hidden="true" style="box-shadow: inset 0 0 0 1px rgba(0,0,0,.12)">
+                                        @if ($clave === \App\Support\TemasPortal::PERSONALIZADO)
+                                            <span style="width:100%;background:conic-gradient(#ff5e2c,#f5b82e,#15803d,#1d4ed8,#7e22ce,#ff5e2c)"></span>
+                                        @else
+                                            <span style="width:50%;background:{{ $tema['colores']['primario'] }}"></span><span style="width:50%;background:{{ $tema['colores']['fondo'] }}"></span>
+                                        @endif
+                                    </span>
+                                    {{ $tema['nombre'] }}
+                                </span>
+                                <span class="text-zinc-500 dark:text-zinc-400">{{ $tema['descripcion'] }}</span>
+                            </label>
+                        @endforeach
                     </div>
                     @error('zona.portal_tema') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
                 </fieldset>
+
+                @if (($zona['portal_tema'] ?? '') === \App\Support\TemasPortal::PERSONALIZADO)
+                    <fieldset>
+                        <legend class="mb-2 text-sm font-medium text-zinc-700 dark:text-zinc-200">Colores de tu marca</legend>
+                        <div class="grid gap-3 sm:grid-cols-2">
+                            @foreach (\App\Support\TemasPortal::COLORES as $clave => $etiqueta)
+                                <div wire:key="color-{{ $clave }}">
+                                    <label for="color-{{ $clave }}" class="mb-1 block text-sm text-zinc-600 dark:text-zinc-300">{{ $etiqueta }}</label>
+                                    <div class="flex items-center gap-2">
+                                        <input id="color-{{ $clave }}" type="color" wire:model.live.debounce.150ms="zona.portal_colores.{{ $clave }}" style="width:44px;height:38px;flex:none;padding:2px;border:1px solid #d4d4d8;border-radius:8px;background:#fff;cursor:pointer">
+                                        <input type="text" maxlength="7" wire:model.live.debounce.500ms="zona.portal_colores.{{ $clave }}" class="{{ $input }} font-mono" aria-label="{{ $etiqueta }} (código de color)">
+                                    </div>
+                                    @error("zona.portal_colores.$clave") <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+                                </div>
+                            @endforeach
+                        </div>
+                        @php $seLee = $contrasteTexto >= \App\Support\TemasPortal::CONTRASTE_MINIMO; @endphp
+                        <p class="mt-2 text-sm" style="color: {{ $seLee ? '#047857' : '#b91c1c' }}">
+                            Contraste del texto: <strong>{{ number_format($contrasteTexto, 1) }}:1</strong> · {{ $seLee ? 'se lee bien.' : 'difícil de leer en un celular al sol; el mínimo es 4.5:1.' }}
+                        </p>
+                    </fieldset>
+                @endif
 
                 <div>
                     <label for="portal_mensaje" class="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-200">Mensaje de bienvenida <span class="font-normal text-zinc-400">(opcional)</span></label>

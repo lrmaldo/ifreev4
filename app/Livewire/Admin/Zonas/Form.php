@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin\Zonas;
 
 use App\Models\Zona;
+use App\Support\TemasPortal;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -16,6 +17,9 @@ class Form extends Component
     public ?Zona $zonaModelo = null;
 
     public array $zona = [];
+
+    /** Si el usuario ya movió algún color del tema personalizado en esta pantalla. */
+    public bool $coloresEditados = false;
 
     public function mount($zonaId = null): void
     {
@@ -39,6 +43,7 @@ class Form extends Component
             'script_body' => $z->script_body ?? '',
             'telegram_resumen_minutos' => $z->telegram_resumen_minutos ?? '',
             'portal_tema' => $z->portal_tema ?? 'clasico',
+            'portal_colores' => TemasPortal::paleta(TemasPortal::PERSONALIZADO, $z?->portal_colores ?: TemasPortal::paleta($z->portal_tema ?? 'clasico')),
             'portal_mensaje' => $z->portal_mensaje ?? '',
             'portal_marca_evento' => (bool) ($z->portal_marca_evento ?? false),
             'portal_rifa' => (bool) ($z->portal_rifa ?? false),
@@ -60,7 +65,9 @@ class Form extends Component
             'zona.script_head' => 'nullable|string',
             'zona.script_body' => 'nullable|string',
             'zona.telegram_resumen_minutos' => 'nullable|integer|in:5,10,15,30,60',
-            'zona.portal_tema' => 'required|in:clasico,evento',
+            'zona.portal_tema' => 'required|in:' . implode(',', TemasPortal::claves()),
+            'zona.portal_colores' => 'array',
+            'zona.portal_colores.*' => ['required_if:zona.portal_tema,' . TemasPortal::PERSONALIZADO, 'nullable', 'regex:/^#[0-9a-fA-F]{6}$/'],
             'zona.portal_mensaje' => 'nullable|string|max:160',
             'zona.portal_marca_evento' => 'boolean',
             'zona.portal_rifa' => 'boolean',
@@ -75,7 +82,35 @@ class Form extends Component
             'zona.id_personalizado' => 'ID personalizado',
             'zona.segundos' => 'segundos',
             'zona.portal_mensaje' => 'mensaje de bienvenida',
+            'zona.portal_colores.primario' => 'color principal',
+            'zona.portal_colores.fondo' => 'fondo de la página',
+            'zona.portal_colores.tarjeta' => 'fondo del formulario',
+            'zona.portal_colores.texto' => 'color del texto',
         ];
+    }
+
+    protected function messages(): array
+    {
+        return ['zona.portal_colores.*.regex' => 'Usa un color en formato #RRGGBB.'];
+    }
+
+    /**
+     * Al pasar a "Personalizado" sin haber tocado colores, se parte del tema que estaba elegido
+     * (salvo que la zona ya tenga colores personalizados guardados).
+     */
+    public function updatingZona($valor, $clave): void
+    {
+        if ($clave === 'portal_tema' && $valor === TemasPortal::PERSONALIZADO
+            && !$this->coloresEditados && empty($this->zonaModelo?->portal_colores)) {
+            $this->zona['portal_colores'] = TemasPortal::paleta($this->zona['portal_tema'] ?? 'clasico');
+        }
+    }
+
+    public function updatedZona($valor, $clave): void
+    {
+        if (str_starts_with((string) $clave, 'portal_colores.')) {
+            $this->coloresEditados = true;
+        }
     }
 
     public function save()
@@ -83,6 +118,17 @@ class Form extends Component
         $this->validate();
 
         $datos = $this->zona;
+        if ($datos['portal_tema'] === TemasPortal::PERSONALIZADO) {
+            $datos['portal_colores'] = array_map('strtolower', TemasPortal::paleta(TemasPortal::PERSONALIZADO, $datos['portal_colores'] ?? []));
+            $contraste = TemasPortal::contraste($datos['portal_colores']['texto'], $datos['portal_colores']['tarjeta']);
+            if ($contraste < TemasPortal::CONTRASTE_MINIMO) {
+                $this->addError('zona.portal_colores.texto', "El texto casi no se lee sobre el fondo del formulario (contraste {$contraste}:1, mínimo 4.5:1). Oscurece el texto o aclara el fondo.");
+
+                return null;
+            }
+        } else {
+            unset($datos['portal_colores']); // se conservan los colores personalizados guardados
+        }
         $datos['telegram_resumen_minutos'] = $datos['telegram_resumen_minutos'] ?: null;
         $datos['portal_mensaje'] = trim($datos['portal_mensaje'] ?? '') ?: null;
         $datos['id_personalizado'] = trim($datos['id_personalizado'] ?? '') ?: null;
@@ -104,7 +150,13 @@ class Form extends Component
 
     public function render()
     {
+        $paleta = TemasPortal::paleta($this->zona['portal_tema'] ?? 'clasico', $this->zona['portal_colores'] ?? []);
+
         return view('livewire.admin.zonas.form', [
+            'temas' => TemasPortal::TEMAS,
+            'paleta' => $paleta,
+            'estiloTema' => TemasPortal::estiloEnLinea($paleta),
+            'contrasteTexto' => TemasPortal::contraste($paleta['texto'], $paleta['tarjeta']),
             'tipoRegistroOptions' => (new Zona)->getTipoRegistroOptions(),
             'tipoAutenticacionMikrotikOptions' => (new Zona)->getTipoAutenticacionMikrotikOptions(),
         ])->title($this->zonaModelo ? "Editar zona · {$this->zonaModelo->nombre}" : 'Nueva zona');

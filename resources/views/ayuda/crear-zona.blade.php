@@ -138,7 +138,7 @@
     <div>
         <span class="numero">5</span>
         <h2>Dale la apariencia del lugar</h2>
-        <p><b>Tema</b>: <b>Clásico</b> (naranja sobre fondo claro, para el día a día) o <b>Evento</b> (azul marino y dorado, con logos del evento opcionales).</p>
+        <p><b>Tema</b>: hay 7 listos (Clásico, Evento, Bosque, Océano, Uva, Noche y Carbón) y <b>Personalizado</b>, donde eliges el color principal, los fondos y el texto de tu marca. El teléfono de la izquierda del formulario cambia al momento, y si el texto no se lee bien el panel te avisa.</p>
         <p><b>Mensaje de bienvenida</b>: una línea arriba del portal, por ejemplo «Bienvenido · WiFi cortesía de Parque Central».</p>
         <p>Al final pulsa <b>Guardar cambios</b>. «Ver vista previa» muestra lo guardado, así que guarda primero.</p>
     </div>

@@ -1,4 +1,4 @@
-@php $evento = $zona->portal_tema === 'evento'; @endphp
+@php $p = \App\Support\TemasPortal::paletaDe($zona); $v = \App\Support\TemasPortal::variables($p); @endphp
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -7,11 +7,11 @@
     <meta name="robots" content="noindex, nofollow">
     <title>Vista previa · {{ $zona->nombre }}</title>
     <style>
-        :root { --fondo: {{ $evento ? '#071229' : '#f9fafb' }}; --tarjeta: {{ $evento ? '#0f2148' : '#ffffff' }}; --texto: {{ $evento ? '#ffffff' : '#1f2937' }}; --texto-2: {{ $evento ? '#c7d2ea' : '#6b7280' }}; --acento: {{ $evento ? '#f5b82e' : '#ff5e2c' }}; }
+        :root { --fondo: {{ $p['fondo'] }}; --tarjeta: {{ $p['tarjeta'] }}; --texto: {{ $p['texto'] }}; --texto-2: {{ $v['--color-text-light'] }}; --acento: {{ $p['primario'] }}; }
         * { box-sizing: border-box; }
         body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 16px; background: var(--fondo); color: var(--texto); font-family: -apple-system, 'Segoe UI', Roboto, sans-serif; }
         .caja { width: min(440px, 100%); padding: 32px 24px; border-radius: 16px; background: var(--tarjeta); text-align: center; box-shadow: 0 20px 40px rgba(0, 0, 0, .25); }
-        .icono { width: 64px; height: 64px; margin: 0 auto 16px; display: grid; place-items: center; border-radius: 50%; background: var(--acento); color: {{ $evento ? '#1a1300' : '#ffffff' }}; font-size: 32px; font-weight: 700; }
+        .icono { width: 64px; height: 64px; margin: 0 auto 16px; display: grid; place-items: center; border-radius: 50%; background: var(--acento); color: {{ $v['--t-sobre-primario'] }}; font-size: 32px; font-weight: 700; }
         h1 { margin: 0 0 8px; font-size: 22px; }
         p { margin: 0 0 12px; color: var(--texto-2); line-height: 1.5; }
         .aviso { margin-top: 20px; padding: 10px 12px; border-radius: 8px; border: 1px dashed var(--texto-2); font-size: 13px; }
