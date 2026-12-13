@@ -1,0 +1,1 @@
+<div class="cursor" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 2.5l15.5 9.2-6.6 1.5 3.7 7-2.8 1.4-3.7-7-4.9 4.6z" fill="#fff" stroke="#0b0f19" stroke-width="1.4" stroke-linejoin="round"/></svg></div>

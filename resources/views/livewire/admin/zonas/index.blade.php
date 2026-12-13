@@ -19,10 +19,13 @@
             <h1 class="text-2xl font-semibold text-zinc-900 dark:text-white">Zonas</h1>
             <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">Hotspots, su portal cautivo y sus campañas · {{ $zonas->total() }} {{ $zonas->total() === 1 ? 'zona' : 'zonas' }}</p>
         </div>
+        <div class="flex items-center gap-2">
+        <a href="{{ route('ayuda.zona') }}" target="_blank" class="inline-flex items-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700">Ver manual</a>
         <a href="{{ route('admin.zonas.crear') }}" wire:navigate class="inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-xs hover:bg-indigo-500">
             <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10.75 4.75a.75.75 0 00-1.5 0v4.5h-4.5a.75.75 0 000 1.5h4.5v4.5a.75.75 0 001.5 0v-4.5h4.5a.75.75 0 000-1.5h-4.5v-4.5z"/></svg>
             Nueva zona
         </a>
+        </div>
     </div>
 
     {{-- Mensajes --}}

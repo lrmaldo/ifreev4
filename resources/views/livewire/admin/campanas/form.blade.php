@@ -164,7 +164,7 @@
         <section class="{{ $seccion }}">
             <div>
                 <h2 class="text-base font-semibold text-zinc-900 dark:text-white">Dónde se muestra</h2>
-                <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">Las zonas en cuyo portal aparece. Una zona sin campañas asignadas usa como respaldo las del mismo cliente y las globales.</p>
+                <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">Las zonas en cuyo portal aparece. Una zona sin campañas asignadas usa como respaldo las del mismo cliente y las globales. <a href="{{ route('ayuda.campana') }}#paso-5" target="_blank" class="font-medium text-indigo-600 hover:text-indigo-500">Ver cómo funciona</a></p>
             </div>
             <div class="space-y-5 lg:col-span-2">
                 <div class="sm:max-w-md">
