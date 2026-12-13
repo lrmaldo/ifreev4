@@ -982,6 +982,27 @@
         .tema-evento .aceptar-privacidad, .tema-evento .aceptar-privacidad a { color: var(--color-text-light); }
         .tema-evento .portal-socios p { color: #c7d2ea; }
 
+        /* ===== Temas de paleta (Bosque, Océano, Uva, Noche, Carbón, Personalizado) =====
+           Las variables vienen de App\Support\TemasPortal (bloque <style> de abajo). */
+        .tema-dinamico .portal-container { border-color: var(--color-border); }
+        .tema-dinamico .portal-header { background: var(--color-primary); color: var(--t-sobre-primario); text-shadow: none; }
+        .tema-dinamico .portal-content { background: var(--t-tarjeta); color: var(--color-text); }
+        .tema-dinamico .text-gray-500, .tema-dinamico .text-gray-600 { color: var(--color-text-light) !important; }
+        .tema-dinamico .form-field input, .tema-dinamico .form-field select, .tema-dinamico .form-field textarea { background-color: var(--t-campo); color: var(--color-text); }
+        .tema-dinamico .form-field input::placeholder { color: var(--color-text-light); }
+        .tema-dinamico .form-field input[type="radio"]:checked, .tema-dinamico .form-field input[type="checkbox"]:checked { background-color: var(--color-primary); }
+        .tema-dinamico input[type="checkbox"], .tema-dinamico input[type="radio"] { accent-color: var(--color-primary); }
+        .tema-dinamico input[type="checkbox"]:not(:checked), .tema-dinamico input[type="radio"]:not(:checked) { background-color: var(--t-campo); border-color: var(--color-border); }
+        .tema-dinamico .form-field input[type="radio"]:checked::before { background-color: var(--t-sobre-primario); }
+        .tema-dinamico .form-field input[type="checkbox"]:checked::before { color: var(--t-sobre-primario); }
+        .tema-dinamico .btn-primary, .tema-dinamico .btn-connection { background: var(--color-primary); color: var(--t-sobre-primario); }
+        .tema-dinamico .btn-primary:hover { background: var(--color-button-hover); }
+        .tema-dinamico .loading-spinner { border-color: var(--t-spinner); border-top-color: var(--t-sobre-primario); }
+        .tema-dinamico .countdown { color: var(--t-sobre-primario); background: var(--color-primary); }
+        .tema-dinamico .auth-form { background-color: var(--t-campo); }
+        .tema-dinamico .aceptar-privacidad, .tema-dinamico .aceptar-privacidad a { color: var(--color-text-light); }
+        .tema-dinamico .portal-socios p { color: var(--color-text-light); }
+
         /* Encabezado con logos y marca "EXPO MX-ISP 2026" (como en wisp.mx) */
         .marca-evento { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
         .marca-evento-logo { height: 36px; width: auto; }
@@ -995,10 +1016,14 @@
 
     </style>
 
+    @if ($cssTema = \App\Support\TemasPortal::css($zona))
+        <style>{!! $cssTema !!}</style>
+    @endif
+
     <!-- Scripts de configuración para Mikrotik -->
     {!! $zona->script_head ?? '' !!}
 </head>
-<body class="tema-{{ $zona->portal_tema === 'evento' ? 'evento' : 'clasico' }}">
+<body class="{{ \App\Support\TemasPortal::claseBody($zona) }}">
     @if (!empty($modoPreview))
         <div class="aviso-preview" role="status">Vista previa · no se guarda ningún dato</div>
     @endif

@@ -30,12 +30,14 @@ class Zona extends Model
         'tiempo_visualizacion',
         'telegram_resumen_minutos',
         'portal_tema',
+        'portal_colores',
         'portal_mensaje',
         'portal_marca_evento',
         'portal_rifa',
         'portal_socios',
     ];
     protected $casts = [
+        'portal_colores' => 'array',
         'requiere_registro' => 'boolean',
         'campo_nombre' => 'boolean',
         'campo_telefono' => 'boolean',
