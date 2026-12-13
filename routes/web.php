@@ -137,6 +137,11 @@ Route::get('/pantalla/{token}', function (string $token) {
   ->middleware('throttle:60,1')
   ->name('evento.pantalla');
 
+// Manuales públicos (se mandan a los clientes)
+Route::view('/ayuda', 'ayuda.index')->name('ayuda');
+Route::view('/ayuda/crear-zona', 'ayuda.crear-zona')->name('ayuda.zona');
+Route::view('/ayuda/subir-campana', 'ayuda.subir-campana')->name('ayuda.campana');
+
 // Resultados públicos de eventos (config ifree.casos) y solicitud de demo
 Route::get('/casos/{slug}', [\App\Http\Controllers\CasoEventoController::class, 'show'])->name('casos.show');
 Route::post('/casos/{slug}/demo', [\App\Http\Controllers\CasoEventoController::class, 'solicitarDemo'])
